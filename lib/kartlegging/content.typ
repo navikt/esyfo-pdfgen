@@ -75,11 +75,18 @@
     description: "Vi vil vite hva du selv tenker. Ta utgangspunkt fra dagen du ble sykmeldt og frem til du tror du er helt tilbake i jobb.",
     options: ("Mindre enn seks måneder", "Mer enn seks måneder"),
   ),
+  naarTilbakeTilJobbenIntervallFlervalg: (
+    label: "Hvor lenge tror du at du kommer til å være sykmeldt?",
+    description: "Vi vil vite hva du selv tenker. Ta utgangspunkt fra dagen du ble sykmeldt og frem til du tror du er helt tilbake i jobb.",
+    options: ("Under 3 måneder", "3-5 måneder", "6-8 måneder", "9 måneder eller mer"),
+  ),
 )
 
 #let form(variant) = {
   let order = if variant in (none, "FLERVALG_V2", "FLERVALG_V3", "FLERVALG_FRITEKST_V3", "FLERVALG_FRITEKST_V4") {
     ("mulighetForTilbakeTilJobbenFlervalg", "arbeidsgiverFaarDuOppfolgingFlervalg", "naarTilbakeTilJobbenFlervalg")
+  } else if variant == "FLERVALG_V4" {
+    ("mulighetForTilbakeTilJobbenFlervalg", "arbeidsgiverFaarDuOppfolgingFlervalg", "naarTilbakeTilJobbenIntervallFlervalg")
   } else if variant in ("FLERVALG_V1", "FLERVALG_FRITEKST_V1") {
     ("tilbakeTilJobbenHvorSannsynligFlervalg", "arbeidsgiverHvordanErSamarbeidFlervalg", "naarTilbakeTilJobbenFlervalg")
   } else if variant == "FLERVALG_FRITEKST_V2" {

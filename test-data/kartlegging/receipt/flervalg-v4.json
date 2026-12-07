@@ -1,0 +1,28 @@
+{
+  "brevdata": {
+    "createdAt": "01.09.2025",
+    "fieldSnapshots": [
+      {
+        "fieldType": "RADIO_GROUP",
+        "fieldId": "naarTilbakeTilJobbenIntervallFlervalg",
+        "label": "Hvor lenge tror du at du kommer til å være sykmeldt?",
+        "options": [
+          {"optionId": "under_3_mnd", "optionLabel": "Under 3 måneder", "wasSelected": false},
+          {"optionId": "3_til_5_mnd", "optionLabel": "3-5 måneder", "wasSelected": false},
+          {"optionId": "6_til_8_mnd", "optionLabel": "6-8 måneder", "wasSelected": false},
+          {"optionId": "9_mnd_eller_mer", "optionLabel": "9 måneder eller mer", "wasSelected": true}
+        ]
+      },
+      {
+        "fieldType": "RADIO_GROUP",
+        "fieldId": "naarTilbakeHvorforNiManederEllerMerFlervalg",
+        "label": "Hva er grunnen til at du tror det blir ni måneder eller mer?",
+        "options": [
+          {"optionId": "behandling", "optionLabel": "Planlagt eller pågående behandling", "wasSelected": true},
+          {"optionId": "manglende_tilpasning", "optionLabel": "Manglende eller uklare muligheter for tilpasning på arbeidsplassen", "wasSelected": false},
+          {"optionId": "andre_forhold", "optionLabel": "Andre forhold", "wasSelected": false}
+        ]
+      }
+    ]
+  }
+}
