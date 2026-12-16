@@ -2,19 +2,33 @@ name: Deploy demo
 
 on:
   workflow_call:
+    secrets:
+      NAIS_WORKLOAD_IDENTITY_PROVIDER:
+        required: true
   workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pdf-demo-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build demo
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-      packages: write
+      id-token: write # Authenticate to Nais using OIDC.
+      packages: write # Publish the container image through Nais.
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build and push demo image
         id: docker-build-push
         uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef # v1.0.1
@@ -47,13 +61,15 @@ jobs:
       cancel-in-progress: true
     permissions:
       contents: read
-      id-token: write
+      id-token: write # Authenticate to Nais using OIDC.
     environment:
       name: demo
       url: https://esyfo-pdfgen-demo.ekstern.dev.nav.no
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Nais CLI
         uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
         with:
