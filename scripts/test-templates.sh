@@ -6,25 +6,27 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-IMAGE="esyfo-pdfgen-test"
-CONTAINER="esyfo-pdfgen-test"
-PORT="${PORT:-8080}"
-BASE_URL="http://localhost:$PORT"
+# Match the architecture of the pinned pdfgenrs image, including on ARM hosts.
+PLATFORM=linux/amd64
+CONTAINER=""
 RESPONSE="$(mktemp)"
 
 cleanup() {
   rm -f "$RESPONSE"
-  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  if [ -n "$CONTAINER" ]; then
+    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  fi
 }
 trap cleanup EXIT
 
-docker build --target development --tag "$IMAGE" .
-docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
-docker run --name "$CONTAINER" --publish "$PORT:8080" --detach "$IMAGE" >/dev/null
+# Let Docker choose a free loopback port unless the caller requests one.
+IMAGE=$(docker build --quiet --platform "$PLATFORM" --network=none --target development .)
+CONTAINER=$(docker run --platform "$PLATFORM" --publish "127.0.0.1:${PORT:-}:8080" --detach "$IMAGE")
+BASE_URL="http://$(docker port "$CONTAINER" 8080/tcp)"
 
 ready=false
 for i in $(seq 1 30); do
-  if curl -sf -o /dev/null "$BASE_URL/internal/is_ready"; then
+  if curl --noproxy "*" --max-time 3 -sf -o /dev/null "$BASE_URL/internal/is_ready"; then
     ready=true
     break
   fi
@@ -56,7 +58,7 @@ while IFS= read -r data_file; do
   esac
   total=$((total + 1))
 
-  http_status=$(curl -s -w "%{http_code}" \
+  http_status=$(curl --noproxy "*" --max-time 30 -sS -w "%{http_code}" \
     -X POST \
     -H "Content-Type: application/json" \
     --data-binary @"$data_file" \
@@ -68,8 +70,6 @@ while IFS= read -r data_file; do
     echo "OK: $label"
   else
     echo "::error title=PDF compile failed::$label: HTTP $http_status, $file_type"
-    head -c 2000 "$RESPONSE"
-    echo ""
     failed=$((failed + 1))
   fi
 done < <(find data test-data -name '*.json' -type f | sort)

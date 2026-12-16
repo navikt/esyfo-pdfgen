@@ -12,35 +12,50 @@ on:
     types: [checks_requested]
   workflow_dispatch:
 
-jobs:
-  test-templates:
-    name: Test PDF templates
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7.0.1
-      - name: Compile all templates
-        run: scripts/test-templates.sh
+permissions: {}
 
+concurrency:
+  group: pdf-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
   build:
     name: Build
-    if: ${{ github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' }}
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-      packages: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
-      # Merge queue refs make the OIDC sub claim exceed GCP's 127-byte limit, so only verify the build there.
-      - name: Build docker image (merge queue)
-        if: ${{ github.event_name == 'merge_group' }}
-        run: docker build --target production .
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify production image locally
+        run: docker build --network=none --target production .
+      - name: Test PDF templates
+        run: scripts/test-templates.sh
+      - name: Build demo locally
+        run: docker build --network=none --file demo/Dockerfile .
+
+  publish:
+    name: Publish production image
+    needs: build
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.id == github.event.repository.id) ||
+      ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+       github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Authenticate to Nais using OIDC.
+      packages: write # Publish the container image through Nais.
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build and push docker image
-        if: ${{ github.event_name != 'merge_group' }}
         uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef # v1.0.1
         id: docker-build-push
         with:
@@ -53,59 +68,74 @@ jobs:
 
   deploy-dev:
     name: Deploy to dev
-    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
-    needs: [build, test-templates]
+    # A failed image publication must also fail this required PR check.
+    if: ${{ !cancelled() && needs.publish.result != 'skipped' }}
+    needs: publish
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-dev-gcp
       cancel-in-progress: false
     permissions:
       contents: read
-      id-token: write
+      id-token: write # Authenticate to Nais using OIDC.
     environment: dev
     steps:
+      - name: Verify published image
+        env:
+          RESULT: ${{ needs.publish.result }}
+          IMAGE: ${{ needs.publish.outputs.image }}
+        run: test "$RESULT" = success && test -n "$IMAGE"
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Nais CLI
         uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
         with:
           team: team-esyfo
       - name: Deploy to dev-gcp
         env:
-          IMAGE: ${{ needs.build.outputs.image }}
+          IMAGE: ${{ needs.publish.outputs.image }}
         run: nais apply .nais/nais.yml --environment dev-gcp --set spec.image="$IMAGE" --wait
 
   deploy-prod:
     name: Deploy to prod
-    if: ${{ github.ref == 'refs/heads/main' }}
-    needs: [build, test-templates]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    needs: publish
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-prod-gcp
       cancel-in-progress: false
     permissions:
       contents: read
-      id-token: write
+      id-token: write # Authenticate to Nais using OIDC.
     environment: prod
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Nais CLI
         uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
         with:
           team: team-esyfo
       - name: Deploy to prod-gcp
         env:
-          IMAGE: ${{ needs.build.outputs.image }}
+          IMAGE: ${{ needs.publish.outputs.image }}
         run: nais apply .nais/nais.yml --environment prod-gcp --set spec.image="$IMAGE" --wait
 
   demo:
     name: Demo
-    if: ${{ github.ref == 'refs/heads/main' }}
-    needs: test-templates
-    uses: ./.github/workflows/deploy-demo.yml
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    needs: build
+    uses: $/.github/workflows/deploy-demo.yml
     permissions:
       contents: read
-      id-token: write
-      packages: write
-    secrets: inherit
+      id-token: write # Authenticate to Nais using OIDC.
+      packages: write # Publish the container image through Nais.
+    secrets:
+      NAIS_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.NAIS_WORKLOAD_IDENTITY_PROVIDER }}
