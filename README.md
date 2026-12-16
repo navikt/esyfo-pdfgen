@@ -62,6 +62,14 @@ sende innsendte data gjennom `sanitize` fra `lib/common/sanitize.typ`. Emoji vis
 med Noto Color Emoji som reservefont. Andre tegn utenfor det Source Sans 3
 dekker, som Private Use Area, erstattes med `?`.
 
+## Avhengighetsoppdateringer
+
+Dependenator vurderer oppdateringer på hverdager kl. 03.23 og 05.23.
+Skriv `/dependenator` på en Dependabot-PR for en ny vurdering. Dockerfiler
+og workflows må endres manuelt. Når du setter et utkast klart til review,
+kontrollerer CI malene og bygger produksjons- og demoimaget uten å publisere.
+Kontroller også at ordinær PR-CI har kjørt på siste commit før merge.
+
 ## Driftsgrenser
 
 Tjenesten bruker standardverdiene fra den versjonspinnede `pdfgenrs`-releasen.

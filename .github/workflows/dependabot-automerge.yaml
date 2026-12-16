@@ -15,11 +15,13 @@ permissions: {}
 jobs:
   automerge:
     permissions:
-      actions: read
-      checks: read
-      contents: read
-      pull-requests: write
-      statuses: read
+      actions: read # Identify the event that started CI.
+      checks: read # Check the proposed commit.
+      contents: read # Verify the branch update.
+      pull-requests: write # Dismiss stale approvals.
+      statuses: read # Include commit statuses from other checks.
     uses: navikt/teamesyfo-github-actions-workflows/.github/workflows/dependabot-automerge-v2.yaml@6516b409f729411bbcbb68cd5d8fa8c85735d8c5 # v1.8.3
+    with:
+      copilot-review: false
     secrets:
       AUTOMERGE_APP_PRIVATE_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}

@@ -1,12 +1,12 @@
 {
-  "nightly": false,
+  "nightly": true,
   "automerge": "preview",
   "allowNais": false,
   "java": "25",
   "gradleDirectory": "",
   "command": "",
   "network": [],
-  "instructions": "",
-  "profile": "off",
-  "ref": "d1a0862f5b520bf7219c0fc820550963686d969c"
+  "instructions": "Vurder endringer i Docker-bilder og GitHub Actions mot utgiverens versjonsnotater. Vurder både PDF-tjenesten og demoen. La CI bygge imagene og kjøre `scripts/test-templates.sh`. Ikke start deploy eller endre maler, eksempeldata eller testgrunnlag. Beskriv nødvendige endringer i Dockerfiler og workflows for manuell gjennomgang. Innhold og layout må godkjennes manuelt.",
+  "profile": "manual",
+  "ref": "466c870af198bc3fcfcb7424ae07ddf0f1950e1e"
 }
