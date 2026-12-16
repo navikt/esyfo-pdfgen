@@ -5,6 +5,7 @@ updates:
     directory: "/"
     # Oppdater genererte arbeidsflyter samlet med Dependenator.
     exclude-paths:
+      - ".github/workflows/dependenator.lock.yml"
       - ".github/workflows/dependenator-automerge.yaml"
     schedule:
       interval: daily
