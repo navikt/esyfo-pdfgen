@@ -9,7 +9,7 @@ updates:
       - ".github/workflows/dependenator-automerge.yaml"
     schedule:
       interval: daily
-      time: '06:00'
+      time: '00:58'
       timezone: Europe/Oslo
     groups:
       actions:
@@ -25,5 +25,5 @@ updates:
       - "/demo"
     schedule:
       interval: daily
-      time: '06:00'
+      time: '00:58'
       timezone: Europe/Oslo
