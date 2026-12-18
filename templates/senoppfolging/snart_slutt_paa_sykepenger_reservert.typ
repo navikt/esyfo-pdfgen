@@ -77,6 +77,13 @@
 - Ikke alle har rett til AAP. Les mer om AAP og om hvordan du kan søke på nav.no/aap
 - Snakk gjerne med en av våre veiledere om hva du kan gjøre hvis du fortsatt er syk.
 
+#paragraph[
+  #strong[Opphold i et annet EØS-land] \
+  Hvis du er i et annet EØS-land, kan tidspunktet du søker om støtte på, påvirke medlemskapet ditt i folketrygden.
+  Les mer på #underline(link("https://www.nav.no/medlemskap")[nav.no/medlemskap]), eller kontakt Nav hvis du er
+  usikker på hva som gjelder for deg.
+]
+
 #title[Ta gjerne kontakt med NAV]
 
 #paragraph[Snakk med en veileder om mulighetene dine videre, eller om du har krav på økonomisk støtte.]
