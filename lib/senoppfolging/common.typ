@@ -25,3 +25,9 @@
 #let framed = base.framed.with(stroke: 2.25pt + letter-color, breakable: false)
 
 #let sent-date(date) = paragraph(below: 39pt)[Sendt #date]
+
+// Body-sized level 3 heading with its text, one line of leading apart.
+#let subsection(title, body) = {
+  block(above: 25.5pt, below: 12pt, sticky: true, base.styled-heading(3, 13.5pt, "bold", title))
+  paragraph(above: 12pt, body)
+}
