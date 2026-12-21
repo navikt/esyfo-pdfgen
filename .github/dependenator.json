@@ -8,5 +8,5 @@
   "network": [],
   "instructions": "Vurder endringer i Docker-bilder og GitHub Actions mot utgiverens versjonsnotater. Vurder både PDF-tjenesten og demoen. La CI bygge imagene og kjøre `scripts/test-templates.sh`. Ikke start deploy eller endre maler, eksempeldata eller testgrunnlag. Beskriv nødvendige endringer i Dockerfiler og workflows for manuell gjennomgang. Innhold og layout må godkjennes manuelt.",
   "profile": "manual",
-  "ref": "67c44a0c8debc9163fbad45a56508cf8e71f46a4"
+  "ref": "c075eb9caea13232eeae5088117743b18edfed99"
 }
