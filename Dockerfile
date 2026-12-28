@@ -1,4 +1,4 @@
-FROM ghcr.io/navikt/pdfgenrs:1.0.64@sha256:f30b73829a953f04954ce04b97d88a5153ad076ff3d1a6afaa58c2cc42fd7e57 AS production
+FROM ghcr.io/navikt/pdfgenrs:1.0.66@sha256:4458f3755d1f3bc2c7ee9ee5f79a52a0dcfced3ee523c32be12a1a163c953f24 AS production
 
 COPY templates /app/templates
 COPY lib /app/lib
